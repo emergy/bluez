@@ -1,0 +1,27 @@
+Architectures: amd64
+Codename: resolute
+Components: main
+Date: Mon, 21 Dec 2026 04:32:00 +0000
+Label: emergy-bluez
+Origin: emergy-bluez
+Suite: resolute
+MD5Sum:
+ 0f7871690bc1d5d10109cc504c94ec86             1182 main/binary-amd64/Packages
+ 8b959081838b7d69150940ce14c57248              729 main/binary-amd64/Packages.gz
+ 3303f506928ad3f51e1b05dd7a4b299d             2577 main/source/Sources
+ 8f1cd9aca989ea4776704af765494a26             1109 main/source/Sources.gz
+SHA1:
+ 7e0346882f39d685c34fbae89a45d17669f13b6f             1182 main/binary-amd64/Packages
+ fa2d3dfc36ce3d4fa83a9aba836780ca67653006              729 main/binary-amd64/Packages.gz
+ 378b8f414229ca04061f496617bebc2eb0f9854d             2577 main/source/Sources
+ e1cdb0a33de27196a902c50bf018b98e661f8d1d             1109 main/source/Sources.gz
+SHA256:
+ a6fe23b1162ed273fef31bcbad6fb93c46d126f81f4800002c27afef9154c037             1182 main/binary-amd64/Packages
+ 27d4a7dd844829dc9c614b7941968dbbbdb95ff556c1aade39b1c466d2a9d40c              729 main/binary-amd64/Packages.gz
+ 5eae5d1ce2f1c27d9143ba9ff11e9867c4f5bfb12dc03ca0d9eb5e21baef9c86             2577 main/source/Sources
+ ae4199ef7ee6df432c17273a2ac9f422eb97df66418ec164b97cbeefa911c659             1109 main/source/Sources.gz
+SHA512:
+ 238c5d43cfcf2babca0cea45e1baae8db7cca190098f3bf22ede943ea3dd1d2bb0ff0420765d5859ef221e89f7f07abe95181853cbc6755b996f8111859ab469             1182 main/binary-amd64/Packages
+ fe768e8b9266e60153601196b70258291553c0451f0bf07a5ad40cc9d94b7c5e721a6a0d87771ab1adc1438091375bfa363571e0e2541bbb753877d7af664687              729 main/binary-amd64/Packages.gz
+ 6ccd00d99d863ccbf4feb0e1ada20e014f7643174c17acf738e00dcc64e805c9c450c208dbd9c5dae99bc0432ad8007d32b135a22aa50f335f77d0f17e177b55             2577 main/source/Sources
+ 9d2ee1c43a628aae31d2213be2451342d18b97fdd89e9bfd3af6d9412d405d1f877fc3170e1896a7d0d904a5a5587f75796012f16ef67c622a4b5f0d0398bed2             1109 main/source/Sources.gz

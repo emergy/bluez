@@ -1,0 +1,37 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: testing
+Components: main
+Date: Mon, 21 Dec 2026 04:32:00 +0000
+Label: emergy-bluez
+Origin: emergy-bluez
+Suite: testing
+MD5Sum:
+ 3ef8b7c5b6b3e6a997c88620c64a2925             1086 main/binary-amd64/Packages
+ 37735bb7d811250d2ddcc64c7d59a08e              681 main/binary-amd64/Packages.gz
+ 8e3323651b2ae47be0d29c6a33e5247e             2343 main/source/Sources
+ 6e21929abb6a6618898915e8637ab900             1022 main/source/Sources.gz
+SHA1:
+ 8c393de2f4b3f52882477607a0741d0783ea6c6d             1086 main/binary-amd64/Packages
+ 2409e59952e8444674a39c3aa5c1670aa00a8a61              681 main/binary-amd64/Packages.gz
+ 9eb1ce9c6b63e9c968db980fb8683fb47ec195b0             2343 main/source/Sources
+ 9d9ee68d21bc4fffdf767bc7d40acd881aa937c4             1022 main/source/Sources.gz
+SHA256:
+ 3387b91d3fa0a155597005d955f2d469c14903ca64bc2b72da1b919163bd2378             1086 main/binary-amd64/Packages
+ cba558ac456c47d6834fde317bbf804b8f20ba75ae81cf2d66ac5eaab7c6704a              681 main/binary-amd64/Packages.gz
+ 3baefdc304a4d7c2555a41a5a735d22c4960e92c8f92a7b067735677420cd6ce             2343 main/source/Sources
+ 85b5a328225f1a53929e81ab90ab99e369521ddb1f6cfabee2b8dfec51f55db5             1022 main/source/Sources.gz
+SHA512:
+ 4ec17e37fa40885640aaa68637cdda5ae823f534cc7696d5028921800aa148cd008df8958254deb16ad2d3ca429aa2dc41162e2d56a436bfcba2c1fc6ac5349d             1086 main/binary-amd64/Packages
+ 99640bb20591dba02dea418ab7320f6e6381a3282edcde330cbb7e26038a3df637f643c9b5e357e050a31458e25b772d6f5e84268ed9bf427ff4e690d6d66ab7              681 main/binary-amd64/Packages.gz
+ 72da4d87f7495c3bbac70a97dc056e4a1afac5da58688b2c8629b8ce51b701a5aa3f5b083a67cb39aaf7e9c04d62d07c2dd59f7b5278ee98c075ef8612690257             2343 main/source/Sources
+ ed85d81add9217445eabede5124ae35a6e0ae95f1a802d8f3a58adcba0eb001fba8e85b10a477db7824e199769ccb0a0e95a86ad436c3061f8ad1a86d81d8a71             1022 main/source/Sources.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayirwAAKCRBAA+FjiyWq
+X7ptAQDRmJEKPFHy5MNomC6qceMsaZjrdi7WrpPPFrfDRTJNngD+KJl4JGH2FVjP
+VufBGfnF+HaFacA2qF1YFVq+HUBQogE=
+=TGmg
+-----END PGP SIGNATURE-----
