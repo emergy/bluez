@@ -1,15 +1,15 @@
 Package: bluez
-Version: 5.88-1+b1+reconnect1+deb14
+Version: 5.88-1+b1+reconnect2+deb14
 Architecture: amd64
 Maintainer: Debian Bluetooth Maintainers <team+pkg-bluetooth@tracker.debian.org>
 Installed-Size: 5491
 Depends: default-dbus-system-bus | dbus-system-bus, kmod, udev, systemd | systemd-standalone-sysusers | systemd-sysusers, libasound2t64 (>= 1.0.17), libc6 (>= 2.42), libdbus-1-3 (>= 1.10), libdw1t64 (>= 0.127), libglib2.0-0t64 (>= 2.76.0), libreadline8t64 (>= 7.0~rc1), libudev1 (>= 196)
 Suggests: pulseaudio-module-bluetooth
-Filename: pool/forky/bluez_5.88-1+b1+reconnect1+deb14_amd64.deb
-Size: 1762320
-MD5sum: ed22c1e059add505cad6d2e249d0c66b
-SHA1: 088167fec183979f276864661d1cc5d64ff7d7c3
-SHA256: 42e29df5f426e541d503a579a10bed581e8e83001d194eacee3bae297e1ae1f3
+Filename: pool/forky/bluez_5.88-1+b1+reconnect2+deb14_amd64.deb
+Size: 1761340
+MD5sum: 3df3d4116bdbb3163a19b3e8bb8bd98f
+SHA1: 00e6163b3f657c80260df084f11627dc7e22e869
+SHA256: 4ec50c77c00dc2acf1553ffb7fcba142bded21b292d16a7bd992d58de99c0042
 Section: admin
 Priority: optional
 Multi-Arch: foreign

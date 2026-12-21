@@ -2,7 +2,7 @@ Format: 3.0 (quilt)
 Package: bluez
 Binary: libbluetooth3, libbluetooth-dev, bluetooth, bluez, bluez-cups, bluez-obexd, bluez-meshd, bluez-hcidump, bluez-test-tools, bluez-test-scripts, bluez-source
 Architecture: linux-any all
-Version: 5.85-4ubuntu0.5+reconnect1~resolute
+Version: 5.85-4ubuntu0.5+reconnect2~resolute
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
 Uploaders: Nobuhiro Iwamatsu <iwamatsu@debian.org>
 Homepage: http://www.bluez.org
@@ -26,16 +26,16 @@ Package-List:
  libbluetooth3 deb libs optional arch=linux-any
 Directory: pool/resolute
 Checksums-Sha1:
- dd61d7733347ccf97fc1d6ac6889748d13e3b90a 2255 bluez_5.85-4ubuntu0.5+reconnect1~resolute.dsc
+ 74c2b6c83c5b9289589fab317d8445c17a144829 2255 bluez_5.85-4ubuntu0.5+reconnect2~resolute.dsc
  6ca5813b4bb6aa45f2ef0f55513f333f710ec87a 3307971 bluez_5.85.orig.tar.gz
- e27b719bb7c916205338d46c88db3d69a642ba63 49268 bluez_5.85-4ubuntu0.5+reconnect1~resolute.debian.tar.xz
+ 15eca3283df6191b30eb974429f65896d3181751 49412 bluez_5.85-4ubuntu0.5+reconnect2~resolute.debian.tar.xz
 Checksums-Sha256:
- 196e86dcbed361ec92a3eaed307908bfc48c16c98da5e843e83c73a39dbbc936 2255 bluez_5.85-4ubuntu0.5+reconnect1~resolute.dsc
+ 6228116a08d228826fa05dfd8f0dbc59a707a59ecd8d577a2423b7b98e63c6a2 2255 bluez_5.85-4ubuntu0.5+reconnect2~resolute.dsc
  7516f167f6aaabff9a48eac1515638fd349ecb884d254b558481b02520e7abe8 3307971 bluez_5.85.orig.tar.gz
- fa7c9015c23e6a139576ebf84f065319ae1313c12f8d640a11ea2cad4f4ec003 49268 bluez_5.85-4ubuntu0.5+reconnect1~resolute.debian.tar.xz
+ 267d59bb88907a54b556021b08b68594d224dc69e8571fd7c694533985f38942 49412 bluez_5.85-4ubuntu0.5+reconnect2~resolute.debian.tar.xz
 Files:
- 4a27fb7338c12e1d5f0e6f400897a806 2255 bluez_5.85-4ubuntu0.5+reconnect1~resolute.dsc
+ 0aaf437cd3299eb16073e4db915a8922 2255 bluez_5.85-4ubuntu0.5+reconnect2~resolute.dsc
  17707d43b6766e3f52bb8fefaee73929 3307971 bluez_5.85.orig.tar.gz
- 132bda28743c1b9b0bb819e00b324d29 49268 bluez_5.85-4ubuntu0.5+reconnect1~resolute.debian.tar.xz
+ 8830566dac75581ab3675c20183fa8dd 49412 bluez_5.85-4ubuntu0.5+reconnect2~resolute.debian.tar.xz
 Original-Maintainer: Debian Bluetooth Maintainers <team+pkg-bluetooth@tracker.debian.org>
 

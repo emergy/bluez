@@ -1,37 +1,55 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
+Valid-Until: Mon, 28 Dec 2026 05:06:52 +0000
+Acquire-By-Hash: yes
 Architectures: amd64
 Codename: stable
-Components: main
-Date: Mon, 21 Dec 2026 04:32:00 +0000
+Components: main rollback
+Date: Mon, 21 Dec 2026 05:06:52 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: stable
 MD5Sum:
- 4090858c2015b9cbb0415b7e23536d91             1063 main/binary-amd64/Packages
- db9b976d115d362af78bbe51760bf575              677 main/binary-amd64/Packages.gz
- 32648693854ad420e2ac4ed7d52408cf             2351 main/source/Sources
- a8fdf32d633d6a384f043449b470c890             1017 main/source/Sources.gz
+ 002535644f98b664bc1fd1999266b86b             1063 main/binary-amd64/Packages
+ 645182bc3f86c24b421ee47df6764a5b              680 main/binary-amd64/Packages.gz
+ 180fd730e778ce456638cfad6f9cd24f             2351 main/source/Sources
+ 7a8adec48918a3b91c19c07c7c130f65             1016 main/source/Sources.gz
+ 14926421ace66d5468508535aad6cac9             2126 rollback/binary-amd64/Packages
+ 34937a8612fe599cfc99385b48ed3c28              808 rollback/binary-amd64/Packages.gz
+ 727e3633c75018aa4bb8487b678b2b45             4702 rollback/source/Sources
+ a86b9d3eb26060b53613d489e6396bd3             1254 rollback/source/Sources.gz
 SHA1:
- 0a64ace89520849925f5b9ab23304c163651f9cc             1063 main/binary-amd64/Packages
- fa86a0eddc4214dab60e23a059d3a12566d3df39              677 main/binary-amd64/Packages.gz
- 869216ca21a78181756870ccc12954b312b2e416             2351 main/source/Sources
- 899fbd2934a8af747079fd90814932f763730f89             1017 main/source/Sources.gz
+ f5bb7ce4c43bd67aec9a76fce6e5e2fde8fe9211             1063 main/binary-amd64/Packages
+ 6884dedd90f9325d347ff13425f79cab9136e320              680 main/binary-amd64/Packages.gz
+ 01de74b87eca38de6ebe4bf47698551f8ad99780             2351 main/source/Sources
+ f553ac753c3fdce133f3e41227617ee229562852             1016 main/source/Sources.gz
+ 4e373290faf7b56c84703dd78e2dca5db89bfefe             2126 rollback/binary-amd64/Packages
+ 47180bc4b739520a5f032ba882fdbef086005ecc              808 rollback/binary-amd64/Packages.gz
+ dd5225a0804f4edb700e39e7ec12e56cb1e65521             4702 rollback/source/Sources
+ 8c8203bdc2eca7a555c31989a046fa7e1d8ed6b9             1254 rollback/source/Sources.gz
 SHA256:
- 8df4533e79b5eed239f140865c74f108338c15beb0d0da3dc6b9229f9f685562             1063 main/binary-amd64/Packages
- 2b168362607073e51b0cd31acac4ed41658ea0a97d06dda50cfdb524bb302c7b              677 main/binary-amd64/Packages.gz
- 73e41a02e379660a69ce2c0c3ce7f21c00bb46f16febd6754848a3b6f2a91a27             2351 main/source/Sources
- c0df8e2d2d077f0aa742c39da9e4fecc62bfccb00f17ddc67aa793a42854985a             1017 main/source/Sources.gz
+ 5a1fb47f765a9098677712d1cf0c58eb334b0a09b0231ed654fddeacb160a0e2             1063 main/binary-amd64/Packages
+ 05a25fc92d3a24f5636eafd83bceb347ad2114010a6ee9e1e59d8a1e7233814d              680 main/binary-amd64/Packages.gz
+ fedb94bba7021299d45997135865e6b92614c9d223c766cd27090ebad70114bc             2351 main/source/Sources
+ ee6c5d460b6074a4e78e6caf4637abd7c38bb4d7ab93278b3663f91105afdf31             1016 main/source/Sources.gz
+ 98889d1cb68240a219c048e3b4b92654ce169fba0a8bcdd11154a62af02c5812             2126 rollback/binary-amd64/Packages
+ c00b8abf810ca655a4bf6bd0402e653da23a07e49a0be123fb7162c841a10c84              808 rollback/binary-amd64/Packages.gz
+ 1dd738f98af367263180f08b0d0913409f60f66ade3ac0661e3e6738ecdfb2b3             4702 rollback/source/Sources
+ 7080a0e7c1ef7346ccaf107405133b71d1248b32670a37078a6d9c9ef9daa5d4             1254 rollback/source/Sources.gz
 SHA512:
- 7338a06028ebaf29d86bc5910d1319516ee3e954e9b99f383fe8926c246e96902066b0886066158d70762824db19469835fa6006133d50be9fad0c4d99de4313             1063 main/binary-amd64/Packages
- 97ccda04d496ea046ecc3744f72602116c3beb134d98942fb8e77b44a7407cf4af390209bdd0106650ecf0a699d8c6ca54b365627395c7a2943a876cf59bec4c              677 main/binary-amd64/Packages.gz
- 8094c82325e9fd1a6da83138a9bb78b0a50112bc15153edd66c72f1edddacf5bb07ea6e3b42fc8392eddb2657a604efd9482eac4407e99bff08d35e1a707d5d0             2351 main/source/Sources
- 60f6e93adb6027142efdca25438f7e5592a60c6ea841b5b424e4880db9eaeef240b03b9bc1177f3bc7151b9c94fed2c37e7bc1dfa8c62281147a6d417bc9c004             1017 main/source/Sources.gz
+ ca5b1aa96c0b046862c9db0b74b3ffaa9feb3653db9c61bbe5d89ae688178e6b8334eb1f70f760b57a79aa2ce2f04842456ad4c0a9ba17a430352994039d8ad7             1063 main/binary-amd64/Packages
+ ed491ec062d9cc8ca19346f49f37cad4190dcb9bc661492b331b940424f0b92d5da025427bff110f718e7262913f9781cb2acca9a2e0d7de28846698c7415537              680 main/binary-amd64/Packages.gz
+ c4c0f43286bb9652bc60a201d7a75f7ee8cf435435abe019760c99a68dd6b990232f6dda027986889fb1e234ce3d1657d26f327d2eb1bd360e249ed0134a3be9             2351 main/source/Sources
+ 788428b85b830388291e5505372e5a9d495c07b7ca20efb1da9dfd56cfebb5365303579e5a702969328c13afbd0013d02d1f05345c758db28bbdc0c5b359eacc             1016 main/source/Sources.gz
+ c5d236fd555869b9ddee046cb7638ddaec68a297a872db2763d3bdecc2b01ceecb33fe0bea61b636856bbf91f8b82f3648f9a115e9f2d86d8a055e1444c7236d             2126 rollback/binary-amd64/Packages
+ 013ac788a216cc576463b17a72a15c8d616af2b32994756a0bc3d3c1b87dd6f64a0466cb4219aab0cdd1832ccbeb0f73be4bfc09ffea4641099bbe97bbeada05              808 rollback/binary-amd64/Packages.gz
+ 8f2ebb777ca4c490d8f2d359b72b9c1e0686fa6ad6e5adf8569b4756f7b9088968585bc585250dc1af4b69dc19cc101fda11030c6ff9c1f57303c7ae3c7c488c             4702 rollback/source/Sources
+ 374520b4094d2a18570ff79f9cd4ed065acf7e7ab1f1cb7da2e6158ba42aad67caf6b77a73f5cfa96bba7ea2859a600a81651df01d5198cff250c6ef0bdcd0a2             1254 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayirwAAKCRBAA+FjiyWq
-X7ITAP99BCiXJdQuSFFSwUK6Ru36J5a0fAq9URuxTp5rYpWgoQD+K81QNtfP+LhF
-UlGECi5ZFWNchjVgujc1080Vx+E8cwQ=
-=lLlK
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayiz7AAKCRBAA+FjiyWq
+X3G6AQDAbzDC3e+V49m8YJXXGWwRDrBano9nuZtARzfRAj+DZgEA3cadAS0kx0Ng
+VUJ0zro3IWPkA/3aY3Riz/4J4WV2EQE=
+=UU0l
 -----END PGP SIGNATURE-----

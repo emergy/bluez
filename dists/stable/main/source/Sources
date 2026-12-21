@@ -2,7 +2,7 @@ Format: 3.0 (quilt)
 Package: bluez
 Binary: libbluetooth3, libbluetooth-dev, bluetooth, bluez, bluez-cups, bluez-obexd, bluez-meshd, bluez-hcidump, bluez-test-tools, bluez-test-scripts, bluez-source
 Architecture: linux-any all
-Version: 5.82-1.1+reconnect1+deb13
+Version: 5.82-1.1+reconnect2+deb13
 Maintainer: Debian Bluetooth Maintainers <team+pkg-bluetooth@tracker.debian.org>
 Uploaders: Nobuhiro Iwamatsu <iwamatsu@debian.org>
 Homepage: http://www.bluez.org
@@ -26,15 +26,15 @@ Package-List:
  libbluetooth3 deb libs optional arch=linux-any
 Directory: pool/trixie
 Checksums-Sha1:
- 668fae6ddc81055fabb1abd8365e416edf220754 2061 bluez_5.82-1.1+reconnect1+deb13.dsc
+ 4e9cb18b1f10a687b68ceb7d6441865dc6f0dc6e 2061 bluez_5.82-1.1+reconnect2+deb13.dsc
  0bb92dc27b684d818d222d58b7c715860829fe7a 3680528 bluez_5.82.orig.tar.gz
- fb916a16917b8d9f8726fb55646be82329d6d3fd 45404 bluez_5.82-1.1+reconnect1+deb13.debian.tar.xz
+ e955f94a9b2cabcbfd1cfcbe259cb49b6ede952f 45552 bluez_5.82-1.1+reconnect2+deb13.debian.tar.xz
 Checksums-Sha256:
- 3ac8e2bf8f0a1dab65ccf1ace9d1da5b1a05a38633db49b29d766dd41c2994a5 2061 bluez_5.82-1.1+reconnect1+deb13.dsc
+ 55623c0d3acbcf4378a4c4da05cd805fc3b8c522345d613ebde3c73ae06e5266 2061 bluez_5.82-1.1+reconnect2+deb13.dsc
  818e2bfa64d3d26b49cc857448f00f4fc7bb76949266de8d7f4c07f8057bf95c 3680528 bluez_5.82.orig.tar.gz
- f4cc3247d482f74ce85b8a334af20901ffdbe761917da734521f2bcd1945285d 45404 bluez_5.82-1.1+reconnect1+deb13.debian.tar.xz
+ f00561ac212ea631805d503aedc1eb1c2069c42881e5bd7c2b2ee8487124f43c 45552 bluez_5.82-1.1+reconnect2+deb13.debian.tar.xz
 Files:
- 626e444d8b1d633d08682411510703d8 2061 bluez_5.82-1.1+reconnect1+deb13.dsc
+ 4b9601f819ef0f2105f8a14de7730f28 2061 bluez_5.82-1.1+reconnect2+deb13.dsc
  624ed5ee10f61e82410a38daae7ec290 3680528 bluez_5.82.orig.tar.gz
- 8c543a7710bec3c81e9abd6a609af4e6 45404 bluez_5.82-1.1+reconnect1+deb13.debian.tar.xz
+ 4ea526fda9d8d68a55def41c66524538 45552 bluez_5.82-1.1+reconnect2+deb13.debian.tar.xz
 
