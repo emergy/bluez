@@ -1,0 +1,38 @@
+name: Notify maintainer of a package failure
+on:
+  workflow_run:
+    workflows: ['Build and publish BlueZ']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bluez-build-notifications
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
+       contains(fromJSON('["failure","timed_out","startup_failure","action_required","stale"]'), github.event.workflow_run.conclusion))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Notify the repository owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
+          FAILED_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          FAILED_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: python3 scripts/notify-failure

@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Notify the maintainer once per failed attempt, grouping an open incident."""
+import json
+import os
+import subprocess
+
+
+def api(endpoint, payload=None, paginate=False):
+    args = ["gh", "api", endpoint]
+    if paginate:
+        args += ["--paginate", "--slurp"]
+    if payload is not None:
+        args += ["--method", "POST", "--input", "-"]
+    result = subprocess.run(args, input=json.dumps(payload) if payload is not None else None,
+                            text=True, capture_output=False, stdout=subprocess.PIPE, check=True)
+    return json.loads(result.stdout)
+
+
+def pages(endpoint):
+    return [item for page in api(endpoint, paginate=True) for item in page]
+
+
+def main():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    owner = os.environ["GITHUB_REPOSITORY_OWNER"]
+    root = f"repos/{repo}"
+    test = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+    if test:
+        run = int(os.environ["GITHUB_RUN_ID"])
+        attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
+        title = "[CI test] Проверка уведомления о сборке BlueZ"
+        details = "Это запрошенная проверка доставки уведомления. Сбой сборки не моделировался."
+    else:
+        run = int(os.environ["FAILED_RUN_ID"])
+        attempt = int(os.environ["FAILED_ATTEMPT"])
+        sha = os.environ["FAILED_SHA"]
+        conclusion = os.environ["FAILED_CONCLUSION"]
+        title = "[CI] Сбой сборки или публикации BlueZ"
+        details = f"Ветка `main`, коммит `{sha}`, результат `{conclusion}`."
+        jobs = api(f"{root}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100",
+                   paginate=True)
+        for page in jobs:
+            for job in page["jobs"]:
+                if job["conclusion"] not in ("success", "skipped", "neutral"):
+                    details += f"\n- [{job['name']}]({job['html_url']}) — `{job['conclusion']}`"
+    url = f"https://github.com/{repo}/actions/runs/{run}/attempts/{attempt}"
+    marker = f"<!-- bluez-run:{run}:{attempt} -->"
+    body = f"@{owner} [Запуск #{run}, попытка {attempt}]({url})\n\n{details}\n\n{marker}"
+    incidents = pages(f"{root}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100")
+    existing = next((i for i in incidents if "pull_request" not in i and i["title"] == title), None)
+    if existing is None:
+        issue = api(f"{root}/issues", {"title": title, "body": body, "assignees": [owner]})
+        print(issue["html_url"])
+    else:
+        number = existing["number"]
+        comments = pages(f"{root}/issues/{number}/comments?per_page=100")
+        if not any(marker in (entry.get("body") or "") for entry in [existing, *comments]):
+            api(f"{root}/issues/{number}/comments", {"body": body})
+        print(existing["html_url"])
+
+
+if __name__ == "__main__":
+    main()
