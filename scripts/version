@@ -7,4 +7,11 @@ source_version=$(apt-cache show "bluez=$binary" | sed -n 's/^Source: bluez (\(.*
 source /etc/os-release
 # Bump on any change affecting the published package of the same archive version.
 revision=1
-printf '%s\n' "binary=$binary" "source_version=${source_version:-$binary}" "version=${binary}+reconnect${revision}~${VERSION_CODENAME}"
+suffix="~$VERSION_CODENAME"
+if [[ $ID == debian ]]; then
+    # Testing images can omit VERSION_ID. Debian's release table includes testing.
+    major=$(awk -F, -v suite="$VERSION_CODENAME" '$3 == suite {print $1}' /usr/share/distro-info/debian.csv)
+    [[ $major =~ ^[1-9][0-9]*$ ]] || { echo "Unknown Debian release: $VERSION_CODENAME" >&2; exit 1; }
+    suffix="+deb$major"
+fi
+printf '%s\n' "binary=$binary" "source_version=${source_version:-$binary}" "version=${binary}+reconnect${revision}${suffix}"

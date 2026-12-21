@@ -4,11 +4,12 @@ set -euo pipefail
 export LC_ALL=C DEBIAN_FRONTEND=noninteractive
 source /etc/os-release
 uri=${1:-file:/archive}
+suite=${2:-$VERSION_CODENAME}
 key=/project/archive-key.asc
 cat >/etc/apt/sources.list.d/emergy-bluez.sources <<APT
 Types: deb deb-src
 URIs: $uri
-Suites: $VERSION_CODENAME
+Suites: $suite
 Components: main
 Architectures: amd64
 Signed-By: $key
@@ -21,7 +22,12 @@ Pin-Priority: 700
 PIN
 apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 update
 version=$(apt-cache policy bluez | awk '$1 == "Candidate:" {print $2}')
-[[ $version == *+reconnect*~"$VERSION_CODENAME" ]]
+expected=${3:-}
+if [[ -n $expected ]]; then
+    [[ $version == "$expected" ]]
+else
+    [[ $version == *+reconnect* ]]
+fi
 apt-get -s install "bluez=$version"
 work=$(mktemp -d)
 cd "$work"

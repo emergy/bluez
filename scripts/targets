@@ -26,13 +26,21 @@ def main():
     targets = []
     for channel in ("stable", "testing"):
         release = fetch(f"https://deb.debian.org/debian/dists/{channel}/Release")
-        targets.append(("debian", Parser().parsestr(release)["Codename"]))
-    targets.extend(("ubuntu", ubuntu(channel)) for channel in ("-lts", ""))
+        fields = Parser().parsestr(release)
+        if fields["Suite"] != channel:
+            raise ValueError(f"Unexpected Debian suite for {channel}")
+        targets.append(("debian", fields["Codename"], channel))
+    for suite in dict.fromkeys(ubuntu(channel) for channel in ("-lts", "")):
+        targets.append(("ubuntu", suite, suite))
     matrix = []
-    for distro, suite in dict.fromkeys(targets):
+    seen = set()
+    for distro, suite, channel in targets:
         if not suite or not re.fullmatch(r"[a-z][a-z0-9]+", suite):
             raise ValueError(f"Unexpected release name: {suite!r}")
-        matrix.append({"suite": suite, "image": f"{distro}:{suite}"})
+        if suite in seen:
+            raise ValueError(f"Duplicate target codename: {suite}")
+        seen.add(suite)
+        matrix.append({"suite": suite, "channel": channel, "image": f"{distro}:{suite}"})
     print(json.dumps({"include": matrix}, separators=(",", ":")))
 
 

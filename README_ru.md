@@ -6,12 +6,12 @@
 
 ## Установка на amd64
 
-Выполни команду из строки своего дистрибутива. В таблице указаны выпуски на 21 декабря 2026 года. Сборка ежедневно проверяет четыре канала выпуска. Для установки через Pages нужен опубликованный и подписанный APT-репозиторий.
+Выполни команду из строки своего дистрибутива. Для Debian выбери тот же канал, что в основных источниках Debian. После выхода нового Debian оба канала переключатся при следующей успешной ежедневной публикации. Кодовые имена Ubuntu в таблице актуальны на 21 декабря 2026 года. Для установки через Pages нужен опубликованный и подписанный APT-репозиторий.
 
 | Дистрибутив | Команда для терминала |
 |---|---|
-| Debian 13 stable | `suite=trixie` |
-| Debian testing (forky) | `suite=forky` |
+| Debian stable | `suite=stable` |
+| Debian testing | `suite=testing` |
 | Ubuntu 26.04 LTS | `suite=resolute` |
 | Ubuntu 26.10 | `suite=stonking` |
 
@@ -20,7 +20,12 @@
 ```sh
 . /etc/os-release
 keyfile=$(mktemp)
-test "$VERSION_CODENAME" = "$suite" &&
+case "$ID:$suite" in
+    debian:stable|debian:testing)
+        LC_ALL=C apt-cache policy | grep -E "o=Debian,a=$suite,n=$VERSION_CODENAME(,|$)" >/dev/null ;;
+    ubuntu:*) test "$VERSION_CODENAME" = "$suite" ;;
+    *) false ;;
+esac &&
     test "$(dpkg --print-architecture)" = amd64 &&
     curl -fsSL https://emergy.github.io/bluez/archive-keyring.gpg -o "$keyfile" &&
     test "$(gpg --batch --show-keys --with-colons "$keyfile" | awk -F: '$1=="fpr"{print $10;exit}')" = 59A3252B17A7CDD583DEEA8E7BDF17D7DBEA74D1 &&
@@ -49,7 +54,7 @@ sudo apt update
 apt-cache policy bluez
 ```
 
-В версии кандидата должны присутствовать `+reconnect` и кодовое имя выпуска. Выполни `sudo apt install bluez`. Последующие версии устанавливаются обычным `apt upgrade`.
+Если источник BlueZ для Debian подключён по кодовому имени, замени только строку `Suites:` в `emergy-bluez.sources` на `Suites: stable` или `Suites: testing` и выполни `sudo apt update`. Версия кандидата должна содержать `+reconnect`. Выполни `sudo apt install bluez`. Последующие версии устанавливаются обычным `apt upgrade`.
 
 **3. Настрой наушники.** Узнай адрес командой `bluetoothctl devices Paired`. Открой `sudoedit /etc/bluetooth/main.conf` и добавь в существующую секцию `[Policy]` строку ниже со своим адресом. Несколько адресов разделяются запятыми.
 

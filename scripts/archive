@@ -11,7 +11,25 @@ gpg --batch --export-options export-minimal --export "$APT_KEY_FINGERPRINT" > ar
 test -s archive-keyring.gpg
 shift 2
 (( $# > 0 )) || { echo "Missing target suites" >&2; exit 1; }
-for suite in "$@"; do
+sign_index() {
+    local name=$1 dist="dists/$1"
+    apt-ftparchive \
+        -o APT::FTPArchive::Release::Origin=emergy-bluez \
+        -o APT::FTPArchive::Release::Label=emergy-bluez \
+        -o APT::FTPArchive::Release::Codename="$name" \
+        -o APT::FTPArchive::Release::Suite="$name" \
+        -o APT::FTPArchive::Release::Architectures=amd64 \
+        -o APT::FTPArchive::Release::Components=main \
+        release "$dist" > "$dist/Release.new"
+    mv "$dist/Release.new" "$dist/Release"
+    gpg --batch --local-user "$APT_KEY_FINGERPRINT" --clearsign -o "$dist/InRelease" "$dist/Release"
+    gpgv --keyring "$PWD/archive-keyring.gpg" "$dist/InRelease"
+}
+
+for target in "$@"; do
+    suite=${target%%:*}
+    channel=${target#*:}
+    [[ $channel == "$suite" || $channel == stable || $channel == testing ]]
     [[ $suite =~ ^[a-z][a-z0-9]+$ ]]
     pool=pool/$suite
     dist=dists/$suite
@@ -25,15 +43,11 @@ for suite in "$@"; do
     dpkg-scansources "$pool" >"$sources/Sources"
     test -s "$sources/Sources"
     gzip -nk "$binaries/Packages" "$sources/Sources"
-    apt-ftparchive \
-        -o APT::FTPArchive::Release::Origin=emergy-bluez \
-        -o APT::FTPArchive::Release::Label=emergy-bluez \
-        -o APT::FTPArchive::Release::Codename="$suite" \
-        -o APT::FTPArchive::Release::Suite="$suite" \
-        -o APT::FTPArchive::Release::Architectures=amd64 \
-        -o APT::FTPArchive::Release::Components=main \
-        release "$dist" > "$dist/Release.new"
-    mv "$dist/Release.new" "$dist/Release"
-    gpg --batch --local-user "$APT_KEY_FINGERPRINT" --clearsign -o "$dist/InRelease" "$dist/Release"
-    gpgv --keyring "$PWD/archive-keyring.gpg" "$dist/InRelease"
+    sign_index "$suite"
+    if [[ $channel != "$suite" ]]; then
+        # Both paths reference the same files in pool/<codename>.
+        mkdir -p "dists/$channel"
+        cp -r "$dist/main" "dists/$channel/"
+        sign_index "$channel"
+    fi
 done

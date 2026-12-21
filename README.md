@@ -6,12 +6,12 @@ AirPods can drop their Bluetooth link to a Linux PC when you switch playback to 
 
 ## Install on amd64
 
-Choose the command for your installed distribution. These are the releases on 2026-12-21. The build follows the four release channels daily. Installation from Pages requires a published, signed archive.
+Choose the command for your installed distribution. For Debian, use the channel configured in your official Debian sources. After a Debian release the next successful daily publication updates both channels. Ubuntu codenames in the table are current as of 2026-12-21. Installation from Pages requires a published, signed archive.
 
 | Distribution | Run in your shell |
 |---|---|
-| Debian 13 stable | `suite=trixie` |
-| Debian testing (forky) | `suite=forky` |
+| Debian stable | `suite=stable` |
+| Debian testing | `suite=testing` |
 | Ubuntu 26.04 LTS | `suite=resolute` |
 | Ubuntu 26.10 | `suite=stonking` |
 
@@ -20,7 +20,12 @@ Choose the command for your installed distribution. These are the releases on 20
 ```sh
 . /etc/os-release
 keyfile=$(mktemp)
-test "$VERSION_CODENAME" = "$suite" &&
+case "$ID:$suite" in
+    debian:stable|debian:testing)
+        LC_ALL=C apt-cache policy | grep -E "o=Debian,a=$suite,n=$VERSION_CODENAME(,|$)" >/dev/null ;;
+    ubuntu:*) test "$VERSION_CODENAME" = "$suite" ;;
+    *) false ;;
+esac &&
     test "$(dpkg --print-architecture)" = amd64 &&
     curl -fsSL https://emergy.github.io/bluez/archive-keyring.gpg -o "$keyfile" &&
     test "$(gpg --batch --show-keys --with-colons "$keyfile" | awk -F: '$1=="fpr"{print $10;exit}')" = 59A3252B17A7CDD583DEEA8E7BDF17D7DBEA74D1 &&
@@ -49,7 +54,7 @@ sudo apt update
 apt-cache policy bluez
 ```
 
-The candidate should contain `+reconnect` and your codename. Run `sudo apt install bluez`. Subsequent versions arrive with `apt upgrade`.
+For an existing Debian installation using a codename in `emergy-bluez.sources`, change only its `Suites:` line to `stable` or `testing` and run `sudo apt update`. The candidate should contain `+reconnect`. Run `sudo apt install bluez`. Subsequent versions arrive with `apt upgrade`.
 
 **3. Configure the headphones.** Find their address with `bluetoothctl devices Paired`. Open `sudoedit /etc/bluetooth/main.conf` and add this line to the existing `[Policy]` section, using your device's address. Separate multiple addresses with commas.
 

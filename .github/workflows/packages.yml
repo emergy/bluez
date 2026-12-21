@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
-    name: Build ${{ matrix.suite }} (amd64)
+    name: Build ${{ matrix.image }} (${{ matrix.channel }}, amd64)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,10 +42,12 @@ jobs:
       - name: Start the target distribution
         env:
           IMAGE: ${{ matrix.image }}
+          CODENAME: ${{ matrix.suite }}
         run: |
           mkdir out
           docker run --pull always --detach --name builder --volume "$PWD:/project:ro" \
             --volume "$PWD/out:/out" "$IMAGE" sleep infinity
+          docker exec builder sh -ec '. /etc/os-release; test "$VERSION_CODENAME" = "$1"' sh "$CODENAME"
           docker exec builder /project/scripts/prepare
           docker exec builder /project/scripts/version >> "$GITHUB_OUTPUT"
         id: archive
@@ -80,6 +82,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes apt-utils dpkg-dev
+      - name: Simulate a Debian release transition with two APT clients
+        run: tests/channel-rollover
       - name: Sign and verify APT indexes
         env:
           BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
@@ -91,16 +95,18 @@ jobs:
           trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
           printf '%s\n' "$ARCHIVE_SIGNING_KEY" | gpg --batch --import
           unset ARCHIVE_SIGNING_KEY
-          mapfile -t suites < <(jq -r '.include[].suite' <<<"$BUILD_MATRIX")
+          mapfile -t suites < <(jq -r '.include[] | "\(.suite):\(.channel)"' <<<"$BUILD_MATRIX")
           scripts/archive packages site "${suites[@]}"
           printf 'APT signing key: `%s`\n' "$APT_KEY_FINGERPRINT" >> "$GITHUB_STEP_SUMMARY"
       - name: Check signed binary and source indexes with each target APT
         env:
           BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
         run: |
-          while read -r image; do
-            docker run --rm -v "$PWD:/project:ro" -v "$PWD/site:/archive:ro"               "$image" /project/scripts/check-archive
-          done < <(jq -r '.include[].image' <<<"$BUILD_MATRIX")
+          while read -r image suite channel; do
+            version=$(dpkg-deb -f packages/"$suite"/bluez_*_amd64.deb Version)
+            docker run --rm -v "$PWD:/project:ro" -v "$PWD/site:/archive:ro" \
+              "$image" /project/scripts/check-archive file:/archive "$channel" "$version"
+          done < <(jq -r '.include[] | [.image,.suite,.channel] | @tsv' <<<"$BUILD_MATRIX")
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site

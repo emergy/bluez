@@ -1,0 +1,55 @@
+#!/bin/bash
+# Two signed publications, two independent clients, unchanged APT configuration.
+set -euo pipefail
+export LC_ALL=C
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'gpgconf --kill gpg-agent; rm -rf -- "$work"' EXIT
+cd "$work"
+export GNUPGHOME="$work/gnupg"
+mkdir -m 700 "$GNUPGHOME"
+gpg --batch --passphrase '' --quick-generate-key 'APT rollover test' ed25519 sign 1d
+APT_KEY_FINGERPRINT=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr"{print $10;exit}')
+export APT_KEY_FINGERPRINT
+gpg --export "$APT_KEY_FINGERPRINT" > key.gpg
+fixture() {
+    local name=$1 version="1+reconnect1+deb$2"
+    local dest="$work/input/$name"
+    mkdir -p "$dest" pkg/DEBIAN
+    printf 'Package: bluez\nVersion: %s\nArchitecture: amd64\nMaintainer: Fixture <a@example.org>\nDescription: Rollover test\n' "$version" > pkg/DEBIAN/control
+    dpkg-deb --build --root-owner-group pkg "$dest/bluez_${version}_amd64.deb" >/dev/null
+    # Make a native source fixture so APT also consumes the Sources index.
+    mkdir -p "$dest/src/debian/source"
+    cp pkg/DEBIAN/control "$dest/src/debian/control"
+    sed -i '1iSource: bluez\nMaintainer: Fixture <a@example.org>\n\n' "$dest/src/debian/control"
+    sed -i '/^Version:/d' "$dest/src/debian/control"
+    echo '3.0 (native)' >"$dest/src/debian/source/format"
+    printf 'bluez (%s) unstable; urgency=medium\n\n  * Fixture.\n\n -- Fixture <a@example.org>  Mon, 21 Dec 2026 00:00:00 +0000\n' "$version" >"$dest/src/debian/changelog"
+    (cd "$dest" && dpkg-source -b src && mv src "$work/src-$name")
+}
+fixture zebra 13
+fixture middle 14
+fixture alpha 15
+"$root/scripts/archive" input one zebra:stable middle:testing
+sleep 1
+"$root/scripts/archive" input two middle:stable alpha:testing
+for channel in stable testing; do
+    mkdir -p "$channel/lists/partial" "$channel/parts"
+    printf 'deb [signed-by=%s/key.gpg] file:%s/current %s main\ndeb-src [signed-by=%s/key.gpg] file:%s/current %s main\n' "$work" "$work" "$channel" "$work" "$work" "$channel" > "$channel/sources.list"
+done
+touch empty-status
+for snapshot in one two; do
+    ln -sfn "$snapshot" current
+    for channel in stable testing; do
+        options=(-o "Dir::Etc::sourcelist=$work/$channel/sources.list" -o "Dir::Etc::sourceparts=$work/$channel/parts"
+                 -o "Dir::State::lists=$work/$channel/lists" -o "Dir::State::status=$work/empty-status"
+                 -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache=)
+        apt-get "${options[@]}" -o APT::Update::Error-Mode=any update >/dev/null
+        case "$snapshot/$channel" in one/stable) n=13;; two/testing) n=15;; *) n=14;; esac
+        expected="1+reconnect1+deb$n"
+        actual=$(apt-cache "${options[@]}" policy bluez | awk '/Candidate:/{print $2}')
+        [[ $actual == "$expected" ]]
+        apt-cache "${options[@]}" showsrc bluez | grep -Fx "Version: $expected" >/dev/null
+        echo "$snapshot $channel $actual"
+    done
+done
