@@ -117,7 +117,20 @@ jobs:
         if: steps.ready.outputs.found == 'true'
         with:
           name: packages-${{ matrix.lane }}
-          path: packages/${{ needs.build.outputs.suite }}
+          path: downloaded
+      - name: Read the tested distribution and version
+        if: steps.ready.outputs.found == 'true'
+        run: |
+          suite=$(jq -er .suite downloaded/target.json)
+          channel=$(jq -er .channel downloaded/target.json)
+          image=$(jq -er .image downloaded/target.json)
+          version=$(jq -er .version downloaded/target.json)
+          [[ $suite =~ ^[a-z][a-z0-9]+$ && $channel =~ ^[a-z][a-z0-9]+$ ]]
+          [[ $image == "debian:$suite" || $image == "ubuntu:$suite" ]]
+          dpkg --validate-version "$version"
+          printf 'SUITE=%s\nCHANNEL=%s\nIMAGE=%s\nVERSION=%s\n' "$suite" "$channel" "$image" "$version" >> "$GITHUB_ENV"
+          mkdir -p "packages/$suite"
+          mv downloaded/bluez_* "packages/$suite/"
       - run: sudo apt-get update && sudo apt-get install -y apt-utils dpkg-dev
         if: steps.ready.outputs.found == 'true'
       - name: Sign this distribution
