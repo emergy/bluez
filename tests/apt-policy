@@ -1,0 +1,36 @@
+#!/bin/bash
+# Exercise APT selection with installed package state and equally weighted archives.
+set -euo pipefail
+export LC_ALL=C
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+mkdir -p lists/partial parts
+touch status
+for site in distro patched; do
+    mkdir "$site"
+    echo "deb [trusted=yes] file:$work/$site ./" >> sources
+done
+apt_options=(-o "Dir::Etc::sourcelist=$work/sources" -o "Dir::Etc::sourceparts=$work/parts"
+             -o "Dir::State::lists=$work/lists" -o "Dir::State::status=$work/status"
+             -o "Dir::Etc::preferences=/dev/null" -o "Dir::Etc::preferencesparts=$work/parts"
+             -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache=)
+select_candidate() {
+    local official=$1 patched=$2 installed=$3 expected=$4 site version
+    for site in distro patched; do
+        if [[ $site == distro ]]; then version=$official; else version=$patched; fi
+        printf 'Package: bluez\nVersion: %s\nArchitecture: amd64\nDescription: Fixture\nFilename: bluez.deb\nSize: 1\nSHA256: 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\n\n' "$version" >"$site/Packages"
+        touch -d "@$((1800000000 + step))" "$site/Packages"
+    done
+    printf 'Package: bluez\nStatus: install ok installed\nArchitecture: amd64\nVersion: %s\nDescription: Fixture\n\n' "$installed" >status
+    apt-get "${apt_options[@]}" update -qq
+    candidate=$(apt-cache "${apt_options[@]}" policy bluez | awk '/Candidate:/{print $2}')
+    [[ $candidate == "$expected" ]] || { echo "Expected $expected, got $candidate" >&2; exit 1; }
+    apt-get "${apt_options[@]}" -s full-upgrade | grep -F "Inst bluez [$installed] ($expected " >/dev/null
+    (( ++step ))
+}
+step=1
+select_candidate 1-1 1-1+0reconnect2+deb14 1-1 1-1+0reconnect2+deb14
+select_candidate 1-1+b1 1-1+0reconnect2+deb14 1-1+0reconnect2+deb14 1-1+b1
+select_candidate 1-1+b1 1-1+b1+0reconnect2+deb14 1-1+b1 1-1+b1+0reconnect2+deb14
+select_candidate 1-1+deb13u1 1-1+0reconnect2+deb13 1-1+0reconnect2+deb13 1-1+deb13u1

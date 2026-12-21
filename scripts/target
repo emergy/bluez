@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Resolve one release without consulting another distribution's metadata."""
+import json
+import re
+import sys
+from email.parser import Parser
+from urllib.request import urlopen
+
+lane = sys.argv[1]
+if lane in ("stable", "testing"):
+    with urlopen(f"https://deb.debian.org/debian/dists/{lane}/Release", timeout=30) as r:
+        fields = Parser().parsestr(r.read().decode())
+    if fields["Suite"] != lane:
+        raise ValueError(f"Unexpected Debian suite for {lane}")
+    distro, suite, channel = "debian", fields["Codename"], lane
+elif lane in ("ubuntu-lts", "ubuntu-latest"):
+    suffix = "-lts" if lane == "ubuntu-lts" else ""
+    with urlopen("https://changelogs.ubuntu.com/meta-release" + suffix, timeout=30) as r:
+        releases = [Parser().parsestr(b.strip()) for b in r.read().decode().strip().split("\n\n")]
+    current = max((b for b in releases if b.get("Supported") == "1"),
+                  key=lambda b: tuple(map(int, b["Version"].split()[0].split("."))))
+    if lane == "ubuntu-latest" and "LTS" in current["Version"]:
+        print("active=false")
+        sys.exit(0)
+    distro, suite = "ubuntu", current["Dist"]
+    channel = suite
+else:
+    sys.exit("Unknown release lane")
+if not re.fullmatch("[a-z][a-z0-9]+", suite):
+    raise ValueError("Invalid release codename")
+print(f"active=true\nsuite={suite}\nchannel={channel}\nimage={distro}:{suite}")

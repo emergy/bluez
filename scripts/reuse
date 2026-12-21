@@ -1,0 +1,19 @@
+#!/bin/bash
+# Reuse the exact files recorded for a published version.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+state=$1 suite=$2 version=$3 out=$4
+manifest="$state/recipes/$suite/$version"
+if [[ ! -e $manifest ]]; then
+    [[ ! -e $state/pool/$suite/bluez_${version#*:}_amd64.deb ]] || { echo "Published version without recipe; bump packaging/revision" >&2; exit 1; }
+    echo reused=false
+    exit 0
+fi
+[[ $(head -n1 "$manifest") == "$("$root/scripts/recipe")" ]] || { echo "Package inputs changed; bump packaging/revision" >&2; exit 1; }
+while read -r digest file; do
+    [[ $file =~ ^bluez_[a-zA-Z0-9.+~_-]+$ && $digest =~ ^[0-9a-f]{64}$ ]]
+    cp "$state/pool/$suite/$file" "$out/$file"
+    echo "$digest  $out/$file" | sha256sum --check --status
+done < <(tail -n +2 "$manifest")
+test -s "$out/bluez_${version#*:}_amd64.deb"
+echo reused=true

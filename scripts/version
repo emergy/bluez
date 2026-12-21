@@ -6,7 +6,11 @@ dpkg --validate-version "$binary"
 source_version=$(apt-cache show "bluez=$binary" | sed -n 's/^Source: bluez (\(.*\))$/\1/p' | sort -u)
 source /etc/os-release
 # Bump on any change affecting the published package of the same archive version.
-revision=1
+root=$(cd "$(dirname "$0")/.." && pwd)
+revision=$(cat "$root/packaging/revision")
+[[ $revision =~ ^[1-9][0-9]*$ ]]
+marker=+0reconnect
+if grep -Fxq "$VERSION_CODENAME $binary" "$root/packaging/legacy-bases"; then marker=+reconnect; fi
 suffix="~$VERSION_CODENAME"
 if [[ $ID == debian ]]; then
     # Testing images can omit VERSION_ID. Debian's release table includes testing.
@@ -14,4 +18,4 @@ if [[ $ID == debian ]]; then
     [[ $major =~ ^[1-9][0-9]*$ ]] || { echo "Unknown Debian release: $VERSION_CODENAME" >&2; exit 1; }
     suffix="+deb$major"
 fi
-printf '%s\n' "binary=$binary" "source_version=${source_version:-$binary}" "version=${binary}+reconnect${revision}${suffix}"
+printf '%s\n' "binary=$binary" "source_version=${source_version:-$binary}" "version=${binary}${marker}${revision}${suffix}"

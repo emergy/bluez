@@ -1,0 +1,29 @@
+#!/bin/bash
+# Disposable distribution container only, with the freshly resolved official indexes.
+set -euo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+official=$1 expected=$2 previous=$3
+install_pkg() {
+    apt-get -y --no-install-recommends -o Dpkg::Options::=--force-confold install "$1"
+}
+installed() { dpkg-query -W -f='${Version}' bluez; }
+install_pkg "bluez=$official"
+[[ $(installed) == "$official" ]]
+echo '# CI: keep the local Bluetooth policy' >>/etc/bluetooth/main.conf
+original=$(sha256sum /etc/bluetooth/main.conf)
+old=
+for file in "$previous"/bluez_*_amd64.deb; do
+    [[ -f $file ]] || continue
+    v=$(dpkg-deb -f "$file" Version)
+    if dpkg --compare-versions "$v" gt "$official" && dpkg --compare-versions "$v" lt "$expected" &&
+       { [[ -z $old ]] || dpkg --compare-versions "$v" gt "$old"; }; then
+        old=$v
+        older_deb=$file
+    fi
+done
+if [[ -n $old ]]; then
+    install_pkg "$older_deb"
+    [[ $(installed) == "$old" && $(sha256sum /etc/bluetooth/main.conf) == "$original" ]]
+fi
+install_pkg "/out/bluez_${expected#*:}_amd64.deb"
+[[ $(installed) == "$expected" && $(sha256sum /etc/bluetooth/main.conf) == "$original" ]]

@@ -25,7 +25,7 @@ fixture() {
     sed -i '/^Version:/d' "$dest/src/debian/control"
     echo '3.0 (native)' >"$dest/src/debian/source/format"
     printf 'bluez (%s) unstable; urgency=medium\n\n  * Fixture.\n\n -- Fixture <a@example.org>  Mon, 21 Dec 2026 00:00:00 +0000\n' "$version" >"$dest/src/debian/changelog"
-    (cd "$dest" && dpkg-source -b src && mv src "$work/src-$name")
+    (cd "$dest" && dpkg-source -b src && mv src "$work/src-$name-$version")
 }
 fixture zebra 13
 fixture middle 14
@@ -53,3 +53,21 @@ for snapshot in one two; do
         echo "$snapshot $channel $actual"
     done
 done
+# Only testing succeeded. Stable keeps its signature; previous testing index URLs still work.
+cp -r one merged
+old_index=one/dists/testing/main/binary-amd64/Packages.gz
+old_hash=$(sha256sum "$old_index" | cut -d' ' -f1)
+"$root/scripts/archive" input partial alpha:testing
+"$root/scripts/overlay" merged partial
+cmp one/dists/stable/InRelease merged/dists/stable/InRelease
+cmp partial/dists/testing/InRelease merged/dists/testing/InRelease
+cmp "$old_index" "merged/dists/testing/main/binary-amd64/by-hash/SHA256/$old_hash"
+grep -qx 'Acquire-By-Hash: yes' merged/dists/testing/Release
+grep -q '^Valid-Until:' merged/dists/testing/Release
+# New package in the same pool: keep the old version addressable for rollback.
+mv input/middle input/middle-first
+fixture middle 16
+PREVIOUS_SITE="$work/one" "$root/scripts/archive" input newer middle:testing
+cmp one/pool/middle/*_amd64.deb newer/pool/middle/*deb14_amd64.deb
+grep -Fx 'Version: 1+reconnect1+deb14' newer/dists/testing/rollback/binary-amd64/Packages
+[[ $(grep -c '^Version:' newer/dists/testing/main/binary-amd64/Packages) == 1 ]]

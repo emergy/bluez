@@ -1,0 +1,5 @@
+#!/bin/bash
+# Fingerprint all inputs that affect distributable package contents.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sha256sum patches/* scripts/build scripts/prepare scripts/version packaging/* | sha256sum | cut -d' ' -f1

@@ -6,113 +6,82 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '23 4 * * *'
-
 permissions:
   contents: read
-
 concurrency:
   group: bluez-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  targets:
+  checks:
     runs-on: ubuntu-24.04
-    outputs:
-      matrix: ${{ steps.releases.outputs.matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - id: releases
+          fetch-depth: 0
+      - name: Check the packaging revision
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          matrix=$(scripts/targets)
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-
-  build:
-    needs: targets
-    runs-on: ubuntu-24.04
+          if [[ -n $BASE && ! $BASE =~ ^0+$ ]]; then scripts/check-revision "$BASE"; fi
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils dpkg-dev
+      - run: tests/channel-rollover
+      - run: tests/apt-policy
+  target:
+    needs: checks
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
-    name: Build ${{ matrix.image }} (${{ matrix.channel }}, amd64)
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Start the target distribution
-        env:
-          IMAGE: ${{ matrix.image }}
-          CODENAME: ${{ matrix.suite }}
-        run: |
-          mkdir out
-          docker run --pull always --detach --name builder --volume "$PWD:/project:ro" \
-            --volume "$PWD/out:/out" "$IMAGE" sleep infinity
-          docker exec builder sh -ec '. /etc/os-release; test "$VERSION_CODENAME" = "$1"' sh "$CODENAME"
-          docker exec builder /project/scripts/prepare
-          docker exec builder /project/scripts/version >> "$GITHUB_OUTPUT"
-        id: archive
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: packages
-        with:
-          path: out
-          key: bluez-v1-${{ matrix.suite }}-${{ steps.archive.outputs.version }}-${{ hashFiles('patches/*', 'scripts/build', 'scripts/prepare', 'scripts/test-policy', 'scripts/version', 'tests/*') }}
-      - name: Build and test distribution packages
-        if: steps.packages.outputs.cache-hit != 'true'
-        run: docker exec builder /project/scripts/build /out
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ matrix.suite }}
-          path: out/
-          if-no-files-found: error
-          retention-days: 14
-
-  archive:
-    needs: [targets, build]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_APT == 'true'
+      matrix:
+        lane: [stable, testing, ubuntu-lts, ubuntu-latest]
+    uses: ./.github/workflows/target.yml
+    with:
+      lane: ${{ matrix.lane }}
+  assemble:
+    needs: [checks, target]
+    if: >-
+      !cancelled() && needs.checks.result == 'success' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.PUBLISH_APT == 'true'
     runs-on: ubuntu-24.04
-    environment: apt-signing
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: packages
-      - name: Install archive tools
+          ref: apt-state
+          path: state
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: snapshot-*
+          path: snapshots
+      - name: Overlay verified releases on the last published state
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes apt-utils dpkg-dev
-      - name: Simulate a Debian release transition with two APT clients
-        run: tests/channel-rollover
-      - name: Sign and verify APT indexes
-        env:
-          BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
-          ARCHIVE_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
-          APT_KEY_FINGERPRINT: ${{ vars.APT_KEY_FINGERPRINT }}
-        run: |
-          export GNUPGHOME
-          GNUPGHOME=$(mktemp -d)
-          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
-          printf '%s\n' "$ARCHIVE_SIGNING_KEY" | gpg --batch --import
-          unset ARCHIVE_SIGNING_KEY
-          mapfile -t suites < <(jq -r '.include[] | "\(.suite):\(.channel)"' <<<"$BUILD_MATRIX")
-          scripts/archive packages site "${suites[@]}"
-          printf 'APT signing key: `%s`\n' "$APT_KEY_FINGERPRINT" >> "$GITHUB_STEP_SUMMARY"
-      - name: Check signed binary and source indexes with each target APT
-        env:
-          BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
-        run: |
-          while read -r image suite channel; do
-            version=$(dpkg-deb -f packages/"$suite"/bluez_*_amd64.deb Version)
-            docker run --rm -v "$PWD:/project:ro" -v "$PWD/site:/archive:ro" \
-              "$image" /project/scripts/check-archive file:/archive "$channel" "$version"
-          done < <(jq -r '.include[] | [.image,.suite,.channel] | @tsv' <<<"$BUILD_MATRIX")
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+          shopt -s nullglob
+          snapshots=(snapshots/snapshot-*)
+          scripts/overlay state "${snapshots[@]}"
+          git -C state config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C state config user.name 'github-actions[bot]'
+          git -C state add dists pool recipes archive-keyring.gpg
+          if ! git -C state diff --cached --quiet; then
+            git -C state commit -m "Publish verified BlueZ indexes from $GITHUB_SHA"
+            git -C state -c http.postBuffer=52428800 push origin HEAD:apt-state
+          fi
+          mkdir site
+          cp -a state/{dists,pool,archive-keyring.gpg} site/
+          (cd site && sha256sum dists/*/InRelease) > live-checksums
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-checksums
+          path: live-checksums
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: site
-
   publish:
-    needs: archive
+    needs: assemble
+    if: "!cancelled() && needs.assemble.result == 'success'"
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -121,5 +90,20 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: pages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: live-checksums
+      - name: Verify the live indexes match the assembled snapshot
+        env:
+          URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          while read -r digest path; do
+            for attempt in {1..12}; do
+              curl -fsSL "${URL%/}/$path?run=$GITHUB_RUN_ID-$attempt" -o index && \
+                echo "$digest  index" | sha256sum -c --status && break
+              sleep 5
+            done
+            echo "$digest  index" | sha256sum -c
+          done < live-checksums

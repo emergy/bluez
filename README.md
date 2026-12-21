@@ -32,7 +32,7 @@ esac &&
     echo OK
 ```
 
-**2. Enable the archive and install BlueZ.** Continue after both checks succeed. Priority 700 selects the patched daemon over the standard priority of 500. If a build fails, the previously published snapshot remains available. Distribution fixes reach this package after a successful rebuild.
+**2. Enable the archive and install BlueZ.** Continue after both checks succeed. At equal priority (500), APT chooses the newer version. When the distribution publishes a newer package first, a normal upgrade can temporarily restore the distribution’s Bluetooth behavior. Local pins or `APT::Default-Release` can change that choice. Check the candidate below.
 
 ```sh
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -44,17 +44,18 @@ Suites: $suite
 Components: main
 Architectures: amd64
 Signed-By: /etc/apt/keyrings/emergy-bluez.gpg
+Valid-Until-Max: 604800
 EOF_APT
 sudo tee /etc/apt/preferences.d/emergy-bluez >/dev/null <<'EOF_PIN'
 Package: bluez
 Pin: origin emergy.github.io
-Pin-Priority: 700
+Pin-Priority: 500
 EOF_PIN
 sudo apt update
 apt-cache policy bluez
 ```
 
-For an existing Debian installation using a codename in `emergy-bluez.sources`, change only its `Suites:` line to `stable` or `testing` and run `sudo apt update`. The candidate should contain `+reconnect`. Run `sudo apt install bluez`. Subsequent versions arrive with `apt upgrade`.
+For an existing Debian installation using a codename in `emergy-bluez.sources`, change its `Suites:` line to `stable` or `testing` and run `sudo apt update`. When migrating from earlier instructions, also change priority 700 to 500 and add `Valid-Until-Max` as shown above. Patched versions contain `reconnect`. Run `sudo apt install bluez`. Subsequent versions arrive with `apt upgrade`.
 
 **3. Configure the headphones.** Find their address with `bluetoothctl devices Paired`. Open `sudoedit /etc/bluetooth/main.conf` and add this line to the existing `[Policy]` section, using your device's address. Separate multiple addresses with commas.
 
@@ -63,6 +64,12 @@ ReconnectExcludeAddresses=02:00:00:00:00:01
 ```
 
 Run `sudo systemctl restart bluetooth` (this disconnects active Bluetooth devices). Connect the headphones to Linux, switch them to the phone and play audio. Check that the phone keeps playback and that you can reconnect manually from Linux.
+
+## Freshness and rollback
+
+Each release is checked daily. If one release fails, the others can still publish. Each signed index expires seven days after its last successful check. APT reports expiration during `apt update`. To roll back, temporarily set `Components: main rollback`, run `sudo apt update`, choose a version with `apt-cache madison bluez`, then run `sudo apt install --allow-downgrades bluez=VERSION`. Restore `Components: main` afterwards. A normal upgrade will select the current candidate again.
+
+Previously published base versions retain their `+reconnect` suffix to upgrade existing installations. This suffix can sort above the next official suffix, such as `+b1` on the same base. New bases use `+0reconnect`. BlueZ logs invalid device addresses in the Bluetooth service journal.
 
 ## Return to the distribution package
 

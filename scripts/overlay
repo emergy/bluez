@@ -1,0 +1,10 @@
+#!/bin/bash
+# Add successful snapshots. Other suites and previously published hash URLs stay available.
+set -euo pipefail
+state=$1
+shift
+(( $# > 0 )) || { echo 'No verified snapshots to publish' >&2; exit 1; }
+for snapshot in "$@"; do
+    test -s "$snapshot/archive-keyring.gpg"
+    rsync -a --checksum "$snapshot/" "$state/"
+done

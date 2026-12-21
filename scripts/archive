@@ -1,31 +1,52 @@
 #!/bin/bash
-# Create a complete snapshot from the four tested binary/source artifacts.
+# Generate fresh signed indexes for the specified successful targets only.
 set -euo pipefail
 export LC_ALL=C
 input=$(realpath "${1:?Input artifacts}")
+previous=$(realpath -m "${PREVIOUS_SITE:-/nonexistent}")
 mkdir -p "${2:?Site directory}"
 cd "$2"
-[[ -z $(ls -A) ]] || { echo "Site directory must be empty" >&2; exit 1; }
+[[ -z $(ls -A) ]]
 : "${APT_KEY_FINGERPRINT:?Specify the primary signing key fingerprint}"
-gpg --batch --export-options export-minimal --export "$APT_KEY_FINGERPRINT" > archive-keyring.gpg
+gpg --batch --export-options export-minimal --export "$APT_KEY_FINGERPRINT" >archive-keyring.gpg
 test -s archive-keyring.gpg
 shift 2
-(( $# > 0 )) || { echo "Missing target suites" >&2; exit 1; }
+(( $# > 0 ))
+index_pool() {
+    local dir="$dist/$1"
+    mkdir -p "$dir/binary-amd64" "$dir/source"
+    dpkg-scanpackages --multiversion --arch amd64 "$pool" >"$dir/binary-amd64/Packages"
+    dpkg-scansources "$pool" >"$dir/source/Sources"
+    test -s "$dir/source/Sources"
+    gzip -nk "$dir/binary-amd64/Packages" "$dir/source/Sources"
+}
 sign_index() {
-    local name=$1 dist="dists/$1"
+    local name=$1 path="dists/$1" file dir algorithm digest
     apt-ftparchive \
         -o APT::FTPArchive::Release::Origin=emergy-bluez \
         -o APT::FTPArchive::Release::Label=emergy-bluez \
         -o APT::FTPArchive::Release::Codename="$name" \
         -o APT::FTPArchive::Release::Suite="$name" \
         -o APT::FTPArchive::Release::Architectures=amd64 \
-        -o APT::FTPArchive::Release::Components=main \
-        release "$dist" > "$dist/Release.new"
-    mv "$dist/Release.new" "$dist/Release"
-    gpg --batch --local-user "$APT_KEY_FINGERPRINT" --clearsign -o "$dist/InRelease" "$dist/Release"
-    gpgv --keyring "$PWD/archive-keyring.gpg" "$dist/InRelease"
+        -o 'APT::FTPArchive::Release::Components=main rollback' \
+        -o APT::FTPArchive::Release::Acquire-By-Hash=yes \
+        release "$path" >Release.tmp
+    # apt-ftparchive versions differ in their handling of Valid-Until.
+    sed -i "1iValid-Until: $(date -Ru -d '+7 days')" Release.tmp
+    mv Release.tmp "$path/Release"
+    grep -q '^Valid-Until: ' "$path/Release"
+    grep -qx 'Acquire-By-Hash: yes' "$path/Release"
+    for file in "$path"/*/{binary-amd64/Packages,source/Sources}{,.gz}; do
+        dir=${file%/*}/by-hash
+        for algorithm in SHA256 SHA512; do
+            digest=$("${algorithm,,}sum" "$file" | cut -d' ' -f1)
+            mkdir -p "$dir/$algorithm"
+            cp "$file" "$dir/$algorithm/$digest"
+        done
+    done
+    gpg --batch --local-user "$APT_KEY_FINGERPRINT" --clearsign -o "$path/InRelease" "$path/Release"
+    gpgv --keyring "$PWD/archive-keyring.gpg" "$path/InRelease"
 }
-
 for target in "$@"; do
     suite=${target%%:*}
     channel=${target#*:}
@@ -33,21 +54,24 @@ for target in "$@"; do
     [[ $suite =~ ^[a-z][a-z0-9]+$ ]]
     pool=pool/$suite
     dist=dists/$suite
-    binaries=$dist/main/binary-amd64
-    sources=$dist/main/source
-    mkdir -p "$pool" "$binaries" "$sources"
+    mkdir -p "$pool"
     cp "$input/$suite/"* "$pool/"
     debs=("$pool"/bluez_*_amd64.deb)
     [[ ${#debs[@]} == 1 && $(dpkg-deb -f "${debs[0]}" Package) == bluez ]]
-    dpkg-scanpackages --arch amd64 "$pool" >"$binaries/Packages"
-    dpkg-scansources "$pool" >"$sources/Sources"
-    test -s "$sources/Sources"
-    gzip -nk "$binaries/Packages" "$sources/Sources"
-    sign_index "$suite"
+    index_pool main
+    for file in "$previous/$pool/"*; do
+        [[ -f $file ]] || continue
+        dest="$pool/${file##*/}"
+        if [[ -e $dest ]]; then
+            cmp "$file" "$dest" || { echo "Published file changed: $dest" >&2; exit 1; }
+        else
+            cp "$file" "$dest"
+        fi
+    done
+    index_pool rollback
     if [[ $channel != "$suite" ]]; then
-        # Both paths reference the same files in pool/<codename>.
-        mkdir -p "dists/$channel"
-        cp -r "$dist/main" "dists/$channel/"
+        cp -r "$dist" "dists/$channel"
         sign_index "$channel"
     fi
+    sign_index "$suite"
 done

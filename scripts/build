@@ -25,7 +25,7 @@ dpkg-source --before-build .
 {
  printf 'bluez (%s) %s; urgency=medium\n\n' "$version" "$VERSION_CODENAME"
  printf '  * Support per-device exclusions from link-loss reconnection.\n\n'
- printf ' -- BlueZ packaging <noreply@github.com>  %s\n\n' "$(date -R)"
+ printf ' -- BlueZ packaging <noreply@github.com>  %s\n\n' "$(dpkg-parsechangelog -S Date)"
  cat debian/changelog
 } > "$work/changelog"
 cp "$work/changelog" debian/changelog

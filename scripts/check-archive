@@ -13,12 +13,13 @@ Suites: $suite
 Components: main
 Architectures: amd64
 Signed-By: $key
+Valid-Until-Max: 604800
 APT
 # A file: test archive has no hostname. The release label matches this fixture.
 cat >/etc/apt/preferences.d/emergy-bluez <<'PIN'
 Package: bluez
 Pin: release o=emergy-bluez
-Pin-Priority: 700
+Pin-Priority: 500
 PIN
 apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 update
 version=$(apt-cache policy bluez | awk '$1 == "Candidate:" {print $2}')
@@ -26,9 +27,13 @@ expected=${3:-}
 if [[ -n $expected ]]; then
     [[ $version == "$expected" ]]
 else
-    [[ $version == *+reconnect* ]]
+    [[ $version == *reconnect* ]]
 fi
-apt-get -s install "bluez=$version"
+apt-get -s install bluez
+apt-get -y --no-install-recommends install bluez
+[[ $(dpkg-query -W -f='${Version}' bluez) == "$version" ]]
+apt-get -s full-upgrade > /tmp/bluez-full-upgrade
+if grep -q '^Remv bluez ' /tmp/bluez-full-upgrade; then exit 1; fi
 work=$(mktemp -d)
 cd "$work"
 apt-get download "bluez=$version"

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+base=${1:?Base commit}
+old=$(git show "$base:packaging/revision" 2>/dev/null || git show "$base:scripts/version" | sed -n 's/^revision=//p')
+new=$(cat packaging/revision)
+[[ $old =~ ^[1-9][0-9]*$ && $new =~ ^[1-9][0-9]*$ && $new -ge $old ]]
+if ! git diff --quiet "$base" -- patches scripts/build scripts/prepare scripts/version packaging/legacy-bases; then
+    (( new > old )) || { echo "Increase packaging/revision for modified package inputs" >&2; exit 1; }
+fi

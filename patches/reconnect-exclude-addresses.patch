@@ -34,7 +34,7 @@ Forwarded: no
 +static char **reconnect_exclude_addresses;
  
  static const size_t default_attempts = 7;
-@@ -946,6 +949,11 @@
+@@ -946,6 +949,13 @@
  		}
  		break;
 -	case MGMT_DEV_DISCONN_TIMEOUT:
@@ -43,16 +43,25 @@ Forwarded: no
 +		char address[18];
 +
 +		ba2str(device_get_address(dev), address);
-+		if (!policy_address_excluded(reconnect_exclude_addresses, address))
++		if (policy_address_excluded(reconnect_exclude_addresses, address))
++			DBG("Skipping link-loss reconnection for %s", address);
++		else
 +			reconnect_set_timer(reconnect, -1);
 +	}
  		break;
  	default:
-@@ -1036,4 +1044,6 @@
+@@ -1036,4 +1044,13 @@
  
  	g_key_file_set_list_separator(conf, ',');
 +	reconnect_exclude_addresses = g_key_file_get_string_list(conf,
 +			"Policy", "ReconnectExcludeAddresses", NULL, NULL);
++	for (char **p = reconnect_exclude_addresses; p && *p; p++) {
++		g_strstrip(*p);
++		if (**p && !policy_valid_address(*p)) {
++			warn("Ignoring invalid ReconnectExcludeAddresses entry: %s", *p);
++			**p = '\0';
++		}
++	}
  
  	reconnect_uuids = g_key_file_get_string_list(conf, "Policy",
 @@ -1098,4 +1108,5 @@
@@ -63,17 +72,29 @@ Forwarded: no
  	free(reconnect_intervals);
 --- /dev/null
 +++ b/plugins/reconnect-exclude.h
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,27 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +#pragma once
 +
 +#include <glib.h>
++#include <string.h>
++
++static inline gboolean policy_valid_address(const char *address)
++{
++	if (strlen(address) != 17)
++		return FALSE;
++	for (size_t i = 0; i < 17; i++) {
++		if (i % 3 == 2 ? address[i] != ':' : !g_ascii_isxdigit(address[i]))
++			return FALSE;
++	}
++	return TRUE;
++}
 +
 +static inline gboolean policy_address_excluded(char **addresses,
 +					const char *address)
 +{
 +	for (char **entry = addresses; entry && *entry; entry++) {
-+		if (!g_ascii_strcasecmp(g_strstrip(*entry), address))
++		if (!g_ascii_strcasecmp(*entry, address))
 +			return TRUE;
 +	}
 +
