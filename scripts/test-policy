@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run in the extracted, patched BlueZ source directory.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?Scratch directory}
+sed -n '/^static void disconnect_cb(/,/^}/p' plugins/policy.c > "$work/distribution-disconnect.inc"
+for test in address disconnect; do
+    cc -Wall -Wextra -Werror -I. -I"$work" "$root/tests/$test.c" \
+        $(pkg-config --cflags --libs glib-2.0) -o "$work/test-$test"
+    "$work/test-$test"
+done

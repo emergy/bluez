@@ -1,0 +1,39 @@
+#!/bin/bash
+# Create a complete snapshot from the four tested binary/source artifacts.
+set -euo pipefail
+export LC_ALL=C
+input=$(realpath "${1:?Input artifacts}")
+mkdir -p "${2:?Site directory}"
+cd "$2"
+[[ -z $(ls -A) ]] || { echo "Site directory must be empty" >&2; exit 1; }
+: "${APT_KEY_FINGERPRINT:?Specify the primary signing key fingerprint}"
+gpg --batch --export-options export-minimal --export "$APT_KEY_FINGERPRINT" > archive-keyring.gpg
+test -s archive-keyring.gpg
+shift 2
+(( $# > 0 )) || { echo "Missing target suites" >&2; exit 1; }
+for suite in "$@"; do
+    [[ $suite =~ ^[a-z][a-z0-9]+$ ]]
+    pool=pool/$suite
+    dist=dists/$suite
+    binaries=$dist/main/binary-amd64
+    sources=$dist/main/source
+    mkdir -p "$pool" "$binaries" "$sources"
+    cp "$input/$suite/"* "$pool/"
+    debs=("$pool"/bluez_*_amd64.deb)
+    [[ ${#debs[@]} == 1 && $(dpkg-deb -f "${debs[0]}" Package) == bluez ]]
+    dpkg-scanpackages --arch amd64 "$pool" >"$binaries/Packages"
+    dpkg-scansources "$pool" >"$sources/Sources"
+    test -s "$sources/Sources"
+    gzip -nk "$binaries/Packages" "$sources/Sources"
+    apt-ftparchive \
+        -o APT::FTPArchive::Release::Origin=emergy-bluez \
+        -o APT::FTPArchive::Release::Label=emergy-bluez \
+        -o APT::FTPArchive::Release::Codename="$suite" \
+        -o APT::FTPArchive::Release::Suite="$suite" \
+        -o APT::FTPArchive::Release::Architectures=amd64 \
+        -o APT::FTPArchive::Release::Components=main \
+        release "$dist" > "$dist/Release.new"
+    mv "$dist/Release.new" "$dist/Release"
+    gpg --batch --local-user "$APT_KEY_FINGERPRINT" --clearsign -o "$dist/InRelease" "$dist/Release"
+    gpgv --keyring "$PWD/archive-keyring.gpg" "$dist/InRelease"
+done

@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run inside the disposable official distribution container.
+set -euo pipefail
+source /etc/os-release
+case "$ID" in
+  debian) sources=/etc/apt/sources.list.d/debian.sources ;;
+  ubuntu) sources=/etc/apt/sources.list.d/ubuntu.sources ;;
+  *) echo "Unsupported target: $ID $VERSION_CODENAME" >&2; exit 1 ;;
+esac
+sed -i 's/^Types: deb$/Types: deb deb-src/; /^Suites:/s/ [^ ]*-backports//g' "$sources"
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 update
+apt-get install -y --no-install-recommends dpkg-dev build-essential fakeroot patch ca-certificates

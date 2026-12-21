@@ -1,0 +1,119 @@
+name: Build and publish BlueZ
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bluez-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  targets:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.releases.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: releases
+        run: |
+          matrix=$(scripts/targets)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: targets
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    name: Build ${{ matrix.suite }} (amd64)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start the target distribution
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          mkdir out
+          docker run --pull always --detach --name builder --volume "$PWD:/project:ro" \
+            --volume "$PWD/out:/out" "$IMAGE" sleep infinity
+          docker exec builder /project/scripts/prepare
+          docker exec builder /project/scripts/version >> "$GITHUB_OUTPUT"
+        id: archive
+      - uses: actions/cache@v4
+        id: packages
+        with:
+          path: out
+          key: bluez-v1-${{ matrix.suite }}-${{ steps.archive.outputs.version }}-${{ hashFiles('patches/*', 'scripts/build', 'scripts/prepare', 'scripts/test-policy', 'scripts/version', 'tests/*') }}
+      - name: Build and test distribution packages
+        if: steps.packages.outputs.cache-hit != 'true'
+        run: docker exec builder /project/scripts/build /out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.suite }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+
+  archive:
+    needs: [targets, build]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_APT == 'true'
+    runs-on: ubuntu-24.04
+    environment: apt-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - name: Install archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes apt-utils dpkg-dev
+      - name: Sign and verify APT indexes
+        env:
+          BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
+          ARCHIVE_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_KEY_FINGERPRINT: ${{ vars.APT_KEY_FINGERPRINT }}
+        run: |
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$ARCHIVE_SIGNING_KEY" | gpg --batch --import
+          unset ARCHIVE_SIGNING_KEY
+          mapfile -t suites < <(jq -r '.include[].suite' <<<"$BUILD_MATRIX")
+          scripts/archive packages site "${suites[@]}"
+          printf 'APT signing key: `%s`\n' "$APT_KEY_FINGERPRINT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check signed binary and source indexes with each target APT
+        env:
+          BUILD_MATRIX: ${{ needs.targets.outputs.matrix }}
+        run: |
+          while read -r image; do
+            docker run --rm -v "$PWD:/project:ro" -v "$PWD/site:/archive:ro"               "$image" /project/scripts/check-archive
+          done < <(jq -r '.include[].image' <<<"$BUILD_MATRIX")
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publish:
+    needs: archive
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages

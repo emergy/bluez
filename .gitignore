@@ -1,0 +1,7 @@
+.tmp/
+out/
+.backups/
+.reports/
+.operation-manifests/
+*._ru.*
+*._en.*

@@ -1,0 +1,81 @@
+Description: Allow selected BR/EDR devices to stay disconnected after link loss
+Forwarded: no
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -139,4 +139,5 @@
+ static const char *policy_options[] = {
+ 	"ReconnectUUIDs",
++	"ReconnectExcludeAddresses",
+ 	"ReconnectAttempts",
+ 	"ReconnectIntervals",
+--- a/src/main.conf
++++ b/src/main.conf
+@@ -402,4 +402,8 @@
+ #ReconnectUUIDs=00001112-0000-1000-8000-00805f9b34fb,0000111f-0000-1000-8000-00805f9b34fb,0000110a-0000-1000-8000-00805f9b34fb,0000110b-0000-1000-8000-00805f9b34fb
+ 
++# Comma-separated BR/EDR device addresses to skip on link loss.
++# Manual connections and reconnection after system resume are unaffected.
++#ReconnectExcludeAddresses=
++
+ # ReconnectAttempts define the number of attempts to reconnect after a link
+ # lost. Setting the value to 0 disables reconnecting feature.
+--- a/plugins/policy.c
++++ b/plugins/policy.c
+@@ -27,3 +27,5 @@
++#include "reconnect-exclude.h"
++
+ #include "src/log.h"
+ #include "src/plugin.h"
+ #include "src/adapter.h"
+@@ -62,4 +64,5 @@
+ 			A2DP_SINK_UUID, NULL };
+ static char **reconnect_uuids = NULL;
++static char **reconnect_exclude_addresses;
+ 
+ static const size_t default_attempts = 7;
+@@ -946,6 +949,11 @@
+ 		}
+ 		break;
+-	case MGMT_DEV_DISCONN_TIMEOUT:
+-		reconnect_set_timer(reconnect, -1);
++	case MGMT_DEV_DISCONN_TIMEOUT: {
++		char address[18];
++
++		ba2str(device_get_address(dev), address);
++		if (!policy_address_excluded(reconnect_exclude_addresses, address))
++			reconnect_set_timer(reconnect, -1);
++	}
+ 		break;
+ 	default:
+@@ -1036,4 +1044,6 @@
+ 
+ 	g_key_file_set_list_separator(conf, ',');
++	reconnect_exclude_addresses = g_key_file_get_string_list(conf,
++			"Policy", "ReconnectExcludeAddresses", NULL, NULL);
+ 
+ 	reconnect_uuids = g_key_file_get_string_list(conf, "Policy",
+@@ -1098,4 +1108,5 @@
++	g_strfreev(reconnect_exclude_addresses);
+ 	if (reconnect_uuids)
+ 		g_strfreev(reconnect_uuids);
+ 
+ 	free(reconnect_intervals);
+--- /dev/null
++++ b/plugins/reconnect-exclude.h
+@@ -0,0 +1,15 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <glib.h>
++
++static inline gboolean policy_address_excluded(char **addresses,
++					const char *address)
++{
++	for (char **entry = addresses; entry && *entry; entry++) {
++		if (!g_ascii_strcasecmp(g_strstrip(*entry), address))
++			return TRUE;
++	}
++
++	return FALSE;
++}

@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+root=$(cd "$(dirname "$0")/.." && pwd)
+out=${1:?Specify an empty output directory}
+mkdir -p "$out"
+out=$(realpath "$out")
+[[ -z $(ls -A "$out") ]] || { echo "Output directory must be empty" >&2; exit 1; }
+work=$(mktemp -d)
+cd "$work"
+source /etc/os-release
+source <("$root/scripts/version")
+: "${source_version:?}" "${version:?}"
+apt-get --only-source build-dep -y --no-install-recommends "bluez=$source_version"
+apt-get --only-source source "bluez=$source_version"
+cd bluez-*/
+[[ $(dpkg-parsechangelog -S Version) == "$source_version" ]]
+patchname=reconnect-exclude-addresses.patch
+install -m 0644 "$root/patches/$patchname" "debian/patches/$patchname"
+# A distribution refresh that changes the context should trigger review.
+patch --batch --forward --fuzz=0 --dry-run -p1 <"debian/patches/$patchname"
+printf '\n%s\n' "$patchname" >> debian/patches/series
+dpkg-source --before-build .
+"$root/scripts/test-policy" "$work"
+{
+ printf 'bluez (%s) %s; urgency=medium\n\n' "$version" "$VERSION_CODENAME"
+ printf '  * Support per-device exclusions from link-loss reconnection.\n\n'
+ printf ' -- BlueZ packaging <noreply@github.com>  %s\n\n' "$(date -R)"
+ cat debian/changelog
+} > "$work/changelog"
+cp "$work/changelog" debian/changelog
+# Preserve the distribution build flags and bound runner parallelism.
+dpkg-buildpackage -us -uc -sa -F -j"${BUILD_JOBS:-2}"
+cd "$work"
+shopt -s nullglob
+packages=(bluez_*_amd64.deb)
+dsc="bluez_${version#*:}.dsc"
+[[ ${#packages[@]} == 1 && -f $dsc ]]
+deb=${packages[0]}
+[[ $(dpkg-deb -f "$deb" Version) == "$version" ]]
+# Verify that the changed daemon is in the actual installable binary package.
+dpkg-deb -x "$deb" verify
+daemon=$(find verify -type f -name bluetoothd -print -quit)
+[[ -n $daemon ]]
+grep -aFq ReconnectExcludeAddresses "$daemon"
+cp "$deb" "$dsc" ./*.orig.tar.* "bluez_${version#*:}.debian.tar."* "$out/"

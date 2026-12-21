@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+binary=$(apt-cache policy bluez | awk '$1 == "Candidate:" {print $2}')
+dpkg --validate-version "$binary"
+source_version=$(apt-cache show "bluez=$binary" | sed -n 's/^Source: bluez (\(.*\))$/\1/p' | sort -u)
+source /etc/os-release
+# Bump on any change affecting the published package of the same archive version.
+revision=1
+printf '%s\n' "binary=$binary" "source_version=${source_version:-$binary}" "version=${binary}+reconnect${revision}~${VERSION_CODENAME}"
