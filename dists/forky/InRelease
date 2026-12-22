@@ -1,12 +1,12 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-Valid-Until: Mon, 28 Dec 2026 05:06:50 +0000
+Valid-Until: Tue, 29 Dec 2026 04:31:37 +0000
 Acquire-By-Hash: yes
 Architectures: amd64
 Codename: forky
 Components: main rollback
-Date: Mon, 21 Dec 2026 05:06:50 +0000
+Date: Tue, 22 Dec 2026 04:31:37 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: forky
@@ -48,8 +48,8 @@ SHA512:
  8d5e57e52de5f8e173e4dab7321bfee84c0d46c536452763d25f4196761c4b0e68287e326bad655aafa65d352d20e8ca5d37de11d6504ca7b7f2a26ec2ff9694             1260 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayiz6gAKCRBAA+FjiyWq
-X8YxAP9rEL+ty0cbhG9Fc7AFNk1WsFfdj4qIsmg1xcJS4m+mIwEA6HT1EM6lcJJ1
-cCyfybsUvp+67AW/0hIHTi1nDS9RHQ4=
-=Nyds
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayn9KQAKCRBAA+FjiyWq
+X45RAQD8w4hJSP+cd6nJhex4JMLSkuSB60bMUFy9tJoRYKVSKAEAr+Xx1OTYTv2z
+7gT8OteTPqrPM6miCjpmXaxHP3vriQI=
+=/O2m
 -----END PGP SIGNATURE-----

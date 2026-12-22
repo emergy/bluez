@@ -1,12 +1,12 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-Valid-Until: Mon, 28 Dec 2026 05:07:04 +0000
+Valid-Until: Tue, 29 Dec 2026 04:31:59 +0000
 Acquire-By-Hash: yes
 Architectures: amd64
 Codename: stonking
 Components: main rollback
-Date: Mon, 21 Dec 2026 05:07:04 +0000
+Date: Tue, 22 Dec 2026 04:31:59 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: stonking
@@ -48,8 +48,8 @@ SHA512:
  707a6b606282dc4b33dfed2f0a6dd6d1c1250989b3420f2b7b52b96fd18e3e7dd5e72c81d252b3d639b389a72cc0b9ec3e204d8f6bcf5b089b06c3556a62bbf5             1315 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayiz+QAKCRBAA+FjiyWq
-X3VeAQD0xHf7FOS3oL9nXIOgmzRSVpIJts3XKsQKeGtWxUs4OQD9H//96cCeqlIn
-KKaPFuYSnE+BI13iTJPsYFjGARG+Ogg=
-=EEPR
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayn9PwAKCRBAA+FjiyWq
+X4RjAQCvOayxOkHI3Jys6Jr23gNVCti87cgbFK060M8p5PZeHAEAnXcYa9h9oHHc
+CpvfkHlPyFRpNW9nl6L7zF8TFE/BuQg=
+=do6R
 -----END PGP SIGNATURE-----
