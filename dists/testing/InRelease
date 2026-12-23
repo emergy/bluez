@@ -1,12 +1,12 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-Valid-Until: Tue, 29 Dec 2026 04:31:37 +0000
+Valid-Until: Wed, 30 Dec 2026 04:31:14 +0000
 Acquire-By-Hash: yes
 Architectures: amd64
 Codename: testing
 Components: main rollback
-Date: Tue, 22 Dec 2026 04:31:37 +0000
+Date: Wed, 23 Dec 2026 04:31:14 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: testing
@@ -48,8 +48,8 @@ SHA512:
  8d5e57e52de5f8e173e4dab7321bfee84c0d46c536452763d25f4196761c4b0e68287e326bad655aafa65d352d20e8ca5d37de11d6504ca7b7f2a26ec2ff9694             1260 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayn9KQAKCRBAA+FjiyWq
-X1nkAQCUSO+eTOzy9BAEEv+HrynXPHhHcgcKft/yydt0sBbtIQEAwuaEatufx7SM
-8NlNtPZ3kwx7V82cak3p3cUsoRSiWgg=
-=Bco3
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCaytOkgAKCRBAA+FjiyWq
+XxF2AP4y3ZiW+LsnaJR5XMJb0UU8RAv+9bvUJ92GXQucaMtlLwD/a9dfNELws24h
+XV5dPQduFUs1JD+SB3iJ743gxqFMCgQ=
+=ko6F
 -----END PGP SIGNATURE-----
