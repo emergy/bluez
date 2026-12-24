@@ -1,12 +1,12 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-Valid-Until: Wed, 30 Dec 2026 04:30:58 +0000
+Valid-Until: Thu, 31 Dec 2026 04:34:15 +0000
 Acquire-By-Hash: yes
 Architectures: amd64
 Codename: resolute
 Components: main rollback
-Date: Wed, 23 Dec 2026 04:30:58 +0000
+Date: Thu, 24 Dec 2026 04:34:15 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: resolute
@@ -48,8 +48,8 @@ SHA512:
  8cdae3e2150e793539d47e51b6ad187ca5e09aa5621c997f1296210c0e40194fda6b7f47f34e2b2897bc5b2b494fffe2ebd4b0f6ddbcfd64747fe2ef8e745fd5             1348 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCaytOggAKCRBAA+FjiyWq
-XwqUAQDaY8JfKojsEYLirnEszI+Eo/kf1FgSjWm6Ne1xmso/5QD/Zq68XTi3vfbx
-h7huY10PuqEAgrnkL6OSKwSR2zHiHwM=
-=r76L
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayygyAAKCRBAA+FjiyWq
+X2PIAP98DTnjH2Qe/9ku74bFB9tWS4LsmbWLzFOFIqmFYIs3FgD/TzyAls2JPPv7
+O+iPT2pTuEcJi1xBZn6R1N5gIsGl6wM=
+=kmoO
 -----END PGP SIGNATURE-----

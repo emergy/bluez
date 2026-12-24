@@ -1,12 +1,12 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-Valid-Until: Wed, 30 Dec 2026 04:31:06 +0000
+Valid-Until: Thu, 31 Dec 2026 04:34:25 +0000
 Acquire-By-Hash: yes
 Architectures: amd64
 Codename: trixie
 Components: main rollback
-Date: Wed, 23 Dec 2026 04:31:06 +0000
+Date: Thu, 24 Dec 2026 04:34:25 +0000
 Label: emergy-bluez
 Origin: emergy-bluez
 Suite: trixie
@@ -48,8 +48,8 @@ SHA512:
  374520b4094d2a18570ff79f9cd4ed065acf7e7ab1f1cb7da2e6158ba42aad67caf6b77a73f5cfa96bba7ea2859a600a81651df01d5198cff250c6ef0bdcd0a2             1254 rollback/source/Sources.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCaytOigAKCRBAA+FjiyWq
-X+ljAQCCQXroY4UkceFp9nJ72fpdaZ0KJh3gupZiMY1NCItCGQD+LeZ0fw8a8B1/
-wzYLxLaITqekf2yxkwtLmP0JaSL6+QA=
-=tNOG
+iHUEARYKAB0WIQTA/qZAeFbL2na6GopAA+FjiyWqXwUCayyg0QAKCRBAA+FjiyWq
+X1+AAQDMoGxMBdZt74Qm1HYvhRiWWA8KWvqK+W3TIOvqSFa2IgD+JXlQveYusMCr
+4pipOz7FpgO4ZsVLTUPH53xOyLnhvQc=
+=g6A0
 -----END PGP SIGNATURE-----
